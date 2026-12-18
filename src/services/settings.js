@@ -24,6 +24,10 @@ const saveSetting = async (key, value) => {
       settingsData.maxBookingDaysAhead = DEFAULT_MAX_BOOKING_DAYS_AHEAD;
     }
 
+    if (settingsData.laundryActive === undefined) {
+      settingsData.laundryActive = true;
+    }
+
     console.log('Settings after save:', settingsData);
 
     return {
@@ -55,6 +59,7 @@ const getSettings = async () => {
         m2Enabled: true,
         m3Enabled: true,
         blockPastSlots: false,
+        laundryActive: true,
         maxBookingDaysAhead: DEFAULT_MAX_BOOKING_DAYS_AHEAD,
       };
       await settingsRef.set(defaultSettings);
@@ -87,6 +92,12 @@ const getSettings = async () => {
     if (settingsData.maxBookingDaysAhead === undefined) {
       updates.maxBookingDaysAhead = DEFAULT_MAX_BOOKING_DAYS_AHEAD;
       settingsData.maxBookingDaysAhead = DEFAULT_MAX_BOOKING_DAYS_AHEAD;
+      needsUpdate = true;
+    }
+
+    if (settingsData.laundryActive === undefined) {
+      updates.laundryActive = true;
+      settingsData.laundryActive = true;
       needsUpdate = true;
     }
 
@@ -124,9 +135,21 @@ const getMaxBookingDaysAhead = async () => {
   }
 };
 
+// Spălătoria e considerată activă dacă setarea lipsește sau nu poate fi citită
+const isLaundryActive = async () => {
+  try {
+    const settingsDoc = await getCollection("settings").doc("availability").get();
+    return settingsDoc.data()?.laundryActive !== false;
+  } catch (error) {
+    console.error("Error reading laundryActive:", error);
+    return true;
+  }
+};
+
 export {
   saveSetting,
   getSettings,
+  isLaundryActive,
   getMaxBookingDaysAhead,
   DEFAULT_MAX_BOOKING_DAYS_AHEAD,
   MAX_BOOKING_DAYS_AHEAD_LIMIT,

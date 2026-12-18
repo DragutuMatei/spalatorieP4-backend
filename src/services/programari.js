@@ -9,7 +9,7 @@ import {
   sendBookingConfirmationEmail,
   sendDeletedBookingEmail,
 } from "./emailService.js";
-import { getMaxBookingDaysAhead } from "./settings.js";
+import { getMaxBookingDaysAhead, isLaundryActive } from "./settings.js";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -98,6 +98,15 @@ const saveProgramare = async (req, res) => {
         code: 400,
         success: false,
         message: "Tipul mașinii este obligatoriu pentru programare.",
+      };
+    }
+
+    if (!(await isLaundryActive())) {
+      return {
+        code: 403,
+        success: false,
+        message:
+          "Această spălătorie nu mai este activă. Noua spălătorie se află pe spalatorie.osfiir.ro.",
       };
     }
 
