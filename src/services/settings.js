@@ -16,6 +16,10 @@ const saveSetting = async (key, value) => {
       settingsData.blockPastSlots = false;
     }
 
+    if (settingsData.laundryActive === undefined) {
+      settingsData.laundryActive = true;
+    }
+
     console.log('Settings after save:', settingsData);
 
     return {
@@ -47,6 +51,7 @@ const getSettings = async () => {
         m1Enabled: true,
         m2Enabled: true,
         blockPastSlots: false,
+        laundryActive: true,
       };
       await settingsRef.set(defaultSettings);
       return {
@@ -75,6 +80,12 @@ const getSettings = async () => {
       needsUpdate = true;
     }
 
+    if (settingsData.laundryActive === undefined) {
+      updates.laundryActive = true;
+      settingsData.laundryActive = true;
+      needsUpdate = true;
+    }
+
     if (needsUpdate) {
       await settingsRef.set(updates, { merge: true });
     }
@@ -96,4 +107,15 @@ const getSettings = async () => {
   }
 };
 
-export { saveSetting, getSettings };
+// Spălătoria e considerată activă dacă setarea lipsește sau nu poate fi citită
+const isLaundryActive = async () => {
+  try {
+    const settingsDoc = await getCollection("settings").doc("availability").get();
+    return settingsDoc.data()?.laundryActive !== false;
+  } catch (error) {
+    console.error("Error reading laundryActive:", error);
+    return true;
+  }
+};
+
+export { saveSetting, getSettings, isLaundryActive };
